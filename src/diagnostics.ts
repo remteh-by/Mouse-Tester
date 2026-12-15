@@ -20,7 +20,7 @@ export class MouseSession {
   source:EventSource='not-measured'; events:Observation[]=[]; totalEvents=0;
   private downs=new Map<number,number>(); private releases=new Map<number,number>();
   private lastPointer:number|null=null; private lastSample=''; private pointerWindow:number[]=[];
-  private intervalSum=0; private intervals=0; private holdSum=0; private lastWheel:number|null=null;
+  private intervalSum=0; private intervals=0; private holdSum=0; private lastWheel:{time:number;direction:number}|null=null;
   summary:Summary={totalClicks:0,suspectedBounce:0,scrollReversals:0,pointerEvents:0,eventRateHz:null,peakEventRateHz:null,completedHolds:0,meanHoldMs:null};
   constructor(saved?:{report:Report;totalEvents:number;intervalSum:number;intervals:number;holdSum:number}) {
     this.id=saved?.report.session_id??crypto.randomUUID();this.startedAt=saved?.report.started_at??new Date().toISOString();
@@ -73,12 +73,17 @@ export class MouseSession {
     this.record('pointer',t,[x,y]);
   }
   wheel(t:number,dx:number,dy:number,mode:number) {
-    if(!finite(dy)||!finite(dx)||dy===0){this.record('wheel',t,[dx,dy,mode,0]);return;}
-    const previous=this.lastWheel;this.lastWheel=t;
+    if(!finite(dy)||!finite(dx)||dy===0||Math.abs(dy)<=Math.abs(dx)){
+      this.lastWheel=null;
+      this.record('wheel',t,[dx,dy,mode,0]);
+      return;
+    }
+    const previous=this.lastWheel;
+    this.lastWheel={time:t,direction:Math.sign(dy)};
     const expected=this.conditions.scrollMode==='up'?-1:this.conditions.scrollMode==='down'?1:0;
     // Only flag a short opposite step during an explicitly guided mouse test.
     const suspect=this.conditions.input==='mouse' && expected!==0 && Math.sign(dy)!==expected
-      && previous!==null && t-previous>0 && t-previous<=120 && Math.abs(dy)>Math.abs(dx);
+      && previous?.direction===expected && t>previous.time && t-previous.time<=120;
     if(suspect)this.summary.scrollReversals++;
     this.record('wheel',t,[dx,dy,mode,suspect?1:0]);
   }
@@ -86,7 +91,7 @@ export class MouseSession {
   report(device='',comment='',previous:string|null=null):Report {
     return {schema:1,kind:'mouse',session_id:this.id,application:'RemTeh Mouse Tester',version:APP_VERSION,
       started_at:this.startedAt,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,duration_ms:this.elapsedBefore+Math.max(0,performance.now()-this.start),
-      environment:typeof navigator==='undefined'?'test':navigator.userAgent,device:device.slice(0,160),source:this.source,
+      environment:typeof navigator==='undefined'?'test':navigator.userAgent,device:device.trim().slice(0,160),source:this.source,
       transport:'browser-not-reported',conditions:{...this.conditions},observations:this.events.map(event=>({...event,values:[...event.values]})),
       summary:{...this.summary},trace_truncated:this.totalEvents>this.events.length,comment:comment.slice(0,2000),previous_session_id:previous,
       conclusion:this.summary.suspectedBounce||this.summary.scrollReversals?'suspicion':this.totalEvents?'observed':'not-measured',
