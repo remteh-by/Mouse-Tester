@@ -167,7 +167,7 @@ try {
   for(const [id,title] of [['buttons','Кнопки'],['wheel','Колесо'],['movement','Движение'],['sensor','Рисование'],['report','Отчёт']]){
     await page.evaluate(id=>{location.hash=id;},id);
     await page.locator('nav.tabs button[aria-current="page"]').filter({hasText:title}).waitFor();
-    assert.equal(await page.locator('dd').first().innerText(),'5');
+    assert.equal(await page.locator('.measurements dd').first().innerText(),'5');
   }
   const deep=await browser.newPage();
   await deep.goto(base+'#sensor',{waitUntil:'networkidle'});

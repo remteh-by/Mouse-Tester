@@ -1,14 +1,18 @@
-# RemTeh Mouse Tester 1.3.3 preview
+# RemTeh Mouse Tester 1.4.0 preview
 
 Проверка наблюдаемых событий мыши в браузере: кнопки, удержание, колесо, движение и рисование. Текущая сессия не сбрасывается при смене вкладок. История, JSON, импорт для сравнения и печать / PDF работают без ИИ.
 
-[**Открыть Mouse Tester онлайн →**](https://remteh-by.github.io/Mouse-Tester/) · [Production ZIP, исходники и SHA-256](https://github.com/remteh-by/Mouse-Tester/releases/tag/v1.3.3).
+[**Открыть Mouse Tester онлайн →**](https://remteh-by.github.io/Mouse-Tester/) · [Production ZIP, исходники и SHA-256](https://github.com/remteh-by/Mouse-Tester/releases/tag/v1.4.0).
 
 | Быстрые проверки онлайн | | | | |
 |---|---|---|---|---|
 | [**Кнопки и удержание**](https://remteh-by.github.io/Mouse-Tester/#buttons) | [**Колесо**](https://remteh-by.github.io/Mouse-Tester/#wheel) | [**Движение**](https://remteh-by.github.io/Mouse-Tester/#movement) | [**Рисование**](https://remteh-by.github.io/Mouse-Tester/#sensor) | [**Отчёт**](https://remteh-by.github.io/Mouse-Tester/#report) |
 
 ![Mouse Tester 1.3.3, онлайн-версия](docs/assets/app-1.3.3.png)
+
+## Новое в 1.4.0
+
+Ритм нажатий показывает удержания каждой кнопки отдельно. Сравните медиану, максимум и минимальную паузу в последнем окне из 512 событий. Диаграмма показывает до 24 последних удержаний для каждой кнопки в едином масштабе, доступна в печатном отчёте. [Поддержать RemTeh на Ko-fi](https://ko-fi.com/pavelzayats).
 
 ## Новое в 1.3.3
 
